@@ -338,3 +338,57 @@ export interface Contact {
   follow_up_at: string | null
   stop_follow_up: boolean
 }
+
+export interface FeedPreferences {
+  titles: string[]
+  skills: string[]
+  locations: string[]
+  include_remote: boolean
+  experience: 'entry' | 'mid' | 'any'
+  max_age_days: 0 | 7 | 30 | 90
+}
+
+export interface FeedItem {
+  id: number
+  title: string
+  company: string
+  location: string
+  url: string
+  remote_unconfirmed: boolean
+  level: 'intern' | 'entry' | 'mid' | 'senior' | 'unknown'
+  min_years: number | null
+  posted_at: string | null
+  age_days: number | null
+  reposted_from: string | null
+  last_seen_at: string
+  is_new: boolean
+  shown_skills: Array<{
+    skill: string
+    kind: 'project' | 'achievement' | 'resume' | 'listed'
+    label: string
+    url: string
+  }>
+  missing_skills: string[]
+  saved_job_id: number | null
+}
+
+export interface JobFeed {
+  items: FeedItem[]
+  total: number
+  new_count: number
+  too_old_count: number
+  hidden_count: number
+  known_skills: string[]
+  generated_at: string
+  preferences: FeedPreferences
+  configured: boolean
+  cities: string[]
+  sync: {
+    refreshing: boolean
+    enabled: boolean
+    boards_total: number
+    boards_checked: number
+    boards_failing: number
+    last_checked_at: string | null
+  }
+}

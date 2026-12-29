@@ -39,6 +39,7 @@ const DiscoveryPanel = lazy(() =>
 const EvidenceVault = lazy(() =>
   import('./components/EvidenceVault').then((m) => ({ default: m.EvidenceVault })),
 )
+const JobFeed = lazy(() => import('./components/JobFeed').then((m) => ({ default: m.JobFeed })))
 const PortfolioPanel = lazy(() =>
   import('./components/PortfolioPanel').then((m) => ({ default: m.PortfolioPanel })),
 )
@@ -131,6 +132,7 @@ function WorkspaceShell({
           <Brand />
           <nav className="primary-nav" aria-label="Primary">
             {[
+              ['/today', 'Today'],
               ['/jobs', 'Jobs'],
               ['/evidence', 'My evidence'],
               ['/activity', 'Activity'],
@@ -182,6 +184,16 @@ function WorkspaceShell({
               </Panel>
             }
           >
+            {route === '/today' && (
+              <>
+                <PageIntro
+                  eyebrow="Today"
+                  title="Fresh roles, worth your time."
+                  description="Software jobs in India, read directly from employers’ own job boards. See how old each one really is and what you can already show for it."
+                />
+                <JobFeed />
+              </>
+            )}
             {route === '/jobs' && (
               <>
                 <section className="home-intro">
@@ -286,7 +298,7 @@ function WorkspaceShell({
             )}
             {route === '/sample' && <SampleWorkspace />}
             {!match &&
-              !['/jobs', '/jobs/new', '/evidence', '/activity', '/settings', '/sample'].includes(
+              !['/today', '/jobs', '/jobs/new', '/evidence', '/activity', '/settings', '/sample'].includes(
                 route,
               ) && (
                 <Panel title="Page not found">

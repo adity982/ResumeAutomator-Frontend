@@ -20,12 +20,16 @@ import type {
   Contact,
   WorkQueue,
   ResumeBase,
+  FeedPreferences,
+  JobFeed,
 } from '../types'
 
 const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
   (import.meta.env.DEV ? 'http://127.0.0.1:8000/api/v1' : '/api/v1')
 const DEFAULT_TIMEOUT = 30_000
+// The feed is the first screen, so it has to outlast a sleeping server's cold start.
+const WAKE_TIMEOUT = 90_000
 
 type TokenProvider = (forceRefresh?: boolean) => Promise<string | null>
 let tokenProvider: TokenProvider = async () =>
@@ -124,6 +128,20 @@ async function request<T>(
 const json = (value: object): string => JSON.stringify(value)
 
 export const api = {
+  feed: (sort: 'best' | 'newest', offset: number): Promise<JobFeed> =>
+    request(`/feed?sort=${sort}&offset=${offset}&limit=20`, {}, WAKE_TIMEOUT),
+  refreshFeed: (): Promise<{ started: boolean }> =>
+    request('/feed/refresh', { method: 'POST' }, WAKE_TIMEOUT),
+  saveFeedPreferences: (payload: FeedPreferences): Promise<FeedPreferences> =>
+    request('/feed/preferences', { method: 'PUT', body: json(payload) }),
+  feedCaughtUp: (through: string): Promise<void> =>
+    request('/feed/caught-up', { method: 'POST', body: json({ through }) }),
+  feedPosting: (id: number): Promise<{ id: number; description: string; open: boolean }> =>
+    request(`/feed/${id}`),
+  saveFeedJob: (id: number): Promise<Job> => request(`/feed/${id}/save`, { method: 'POST' }),
+  hideFeedJob: (id: number): Promise<void> => request(`/feed/${id}/hide`, { method: 'POST' }),
+  unhideFeedJob: (id: number): Promise<void> => request(`/feed/${id}/hide`, { method: 'DELETE' }),
+  unhideAllFeedJobs: (): Promise<void> => request('/feed/hidden/all', { method: 'DELETE' }),
   getJob: (id: number): Promise<Job> => request(`/jobs/${id}`),
   applicationEvents: (
     id: number,
