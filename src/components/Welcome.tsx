@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Brand } from './Brand'
 import { Button } from './Button'
+import { ThemeToggle } from './ThemeControls'
 import { SampleWorkspace } from './SampleWorkspace'
 import { StatusMessage } from './StatusMessage'
 
@@ -38,6 +39,7 @@ export function Welcome({
           >
             How it works
           </a>
+          <ThemeToggle />
           {demoMode ? (
             <a className="text-link" href="https://github.com/adity982/ResumeAutomator-Frontend/tree/feat/evidence-career-workspace">
               View source ↗

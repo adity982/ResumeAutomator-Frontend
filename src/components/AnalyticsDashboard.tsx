@@ -22,11 +22,11 @@ function ScoreTrend({ points }: { points: AnalyticsSummary['score_trend'] }): Re
         aria-label={`Match score from ${first.score} on ${first.date} to ${last.score} on ${last.date}`}
       >
         {[0, 50, 100].map((y) => (
-          <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="#ddd8cf" strokeWidth="0.5" />
+          <line key={y} x1="0" x2="300" y1={y} y2={y} className="stroke-ink-200" strokeWidth="0.5" />
         ))}
-        <polyline points={line} fill="none" stroke="#80608e" strokeWidth="1.5" />
+        <polyline points={line} fill="none" className="stroke-brand-600" strokeWidth="1.5" />
         {points.map((point, index) => (
-          <circle key={point.analysis_id} cx={index * step} cy={100 - point.score} r="2" fill="#80608e">
+          <circle key={point.analysis_id} cx={index * step} cy={100 - point.score} r="2" className="fill-brand-600">
             <title>{`${point.date}: ${point.score}`}</title>
           </circle>
         ))}
