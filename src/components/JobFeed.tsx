@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
-import type { FeedItem } from '../types'
+import type { FeedCall, FeedItem } from '../types'
 import { checkedText } from '../utils/feed'
 import { Button } from './Button'
 import { FeedRow } from './FeedRow'
@@ -10,16 +10,23 @@ import { Panel } from './Panel'
 import { StatusMessage } from './StatusMessage'
 
 const PAGE = 20
+const filters: Array<[FeedCall | '', string]> = [
+  ['', 'All'],
+  ['apply', 'Worth applying'],
+  ['stretch', 'A stretch'],
+  ['skip', 'Probably skip'],
+]
 
 export function JobFeed(): React.JSX.Element {
   const client = useQueryClient()
   const [sort, setSort] = useState<'best' | 'newest'>('best')
+  const [call, setCall] = useState<FeedCall | ''>('')
   const [offset, setOffset] = useState(0)
   const [lastHidden, setLastHidden] = useState<FeedItem | null>(null)
   const [settingsOpen, setSettingsOpen] = useState<boolean | null>(null)
   const feed = useQuery({
-    queryKey: ['feed', sort, offset],
-    queryFn: () => api.feed(sort, offset),
+    queryKey: ['feed', sort, offset, call],
+    queryFn: () => api.feed(sort, offset, call),
     placeholderData: keepPreviousData,
     // Poll quickly only while there is nothing to read, so rows rarely move under the reader.
     refetchInterval: (query) =>
@@ -114,7 +121,8 @@ export function JobFeed(): React.JSX.Element {
       </Panel>
     )
 
-  const { sync } = data
+  const { sync, calls } = data
+  const judged = calls ? calls.apply + calls.stretch + calls.skip : 0
   const saveSettings = preferences.mutate
   return (
     <div className="space-y-5">
@@ -179,6 +187,33 @@ export function JobFeed(): React.JSX.Element {
             )}
           </div>
         </div>
+        {calls && (judged > 0 || call) && (
+          <div className="feed-filters" role="group" aria-label="Show">
+            {filters.map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={call === value}
+                onClick={() => {
+                  setCall(value)
+                  setOffset(0)
+                }}
+              >
+                {label}
+                {value && ` ${calls[value]}`}
+              </button>
+            ))}
+          </div>
+        )}
+        {calls && judged === 0 && !call && data.total > 0 && (
+          <p className="mt-4 text-sm leading-6 text-ink-600">
+            Add your skills in feed settings, or proof in{' '}
+            <a className="underline" href="#/evidence">
+              My evidence
+            </a>
+            , to see which roles are worth applying to.
+          </p>
+        )}
         {lastHidden && (
           <p role="status" className="mt-4 text-sm text-ink-700">
             Hid {lastHidden.title} at {lastHidden.company}.{' '}
@@ -193,9 +228,11 @@ export function JobFeed(): React.JSX.Element {
         )}
         {data.items.length === 0 && (
           <p className="mt-5 rounded-lg bg-ink-50 p-6 text-sm leading-6 text-ink-600">
-            {sync.refreshing
-              ? 'Reading employer job boards. Roles appear here as each board finishes, usually within two minutes.'
-              : 'No roles match right now. Widen the posting date, experience or cities in your feed settings.'}
+            {call
+              ? 'No roles in this group right now.'
+              : sync.refreshing
+                ? 'Reading employer job boards. Roles appear here as each board finishes, usually within two minutes.'
+                : 'No roles match right now. Widen the posting date, experience or cities in your feed settings.'}
           </p>
         )}
         <div className="job-list">

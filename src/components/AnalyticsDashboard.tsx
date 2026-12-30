@@ -1,16 +1,5 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
 
 import { api, downloadBlob } from '../api/client'
 import type { AnalyticsSummary } from '../types'
@@ -18,7 +7,43 @@ import { Button } from './Button'
 import { Panel } from './Panel'
 import { StatusMessage } from './StatusMessage'
 
-const chartInitialDimension = { width: 600, height: 288 }
+/** Scores run 0 to 100, so the viewBox maps one unit to one point. */
+function ScoreTrend({ points }: { points: AnalyticsSummary['score_trend'] }): React.JSX.Element {
+  const step = points.length > 1 ? 300 / (points.length - 1) : 0
+  const line = points.map((point, index) => `${index * step},${100 - point.score}`).join(' ')
+  const first = points[0]
+  const last = points[points.length - 1]
+  return (
+    <figure>
+      <svg
+        viewBox="-4 -4 308 108"
+        className="w-full"
+        role="img"
+        aria-label={`Match score from ${first.score} on ${first.date} to ${last.score} on ${last.date}`}
+      >
+        {[0, 50, 100].map((y) => (
+          <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="#ddd8cf" strokeWidth="0.5" />
+        ))}
+        <polyline points={line} fill="none" stroke="#80608e" strokeWidth="1.5" />
+        {points.map((point, index) => (
+          <circle key={point.analysis_id} cx={index * step} cy={100 - point.score} r="2" fill="#80608e">
+            <title>{`${point.date}: ${point.score}`}</title>
+          </circle>
+        ))}
+      </svg>
+      <figcaption className="mt-2 flex justify-between text-xs text-ink-600">
+        <span>
+          {first.date}: {first.score}
+        </span>
+        {points.length > 1 && (
+          <span>
+            {last.date}: {last.score}
+          </span>
+        )}
+      </figcaption>
+    </figure>
+  )
+}
 
 function exportCsv(summary: AnalyticsSummary): void {
   const rows = [
@@ -69,6 +94,7 @@ export function AnalyticsDashboard(): React.JSX.Element {
     stage,
     count,
   }))
+  const mostInStage = Math.max(1, ...stageData.map((item) => item.count))
   return (
     <div className="space-y-5">
       <Panel
@@ -148,23 +174,19 @@ export function AnalyticsDashboard(): React.JSX.Element {
       <div className="grid gap-5 xl:grid-cols-2">
         <Panel title="Application stages">
           {stageData.some((item) => item.count > 0) ? (
-            <div className="h-72 min-w-0">
-              <ResponsiveContainer
-                width="100%"
-                height="100%"
-                minWidth={0}
-                minHeight={0}
-                initialDimension={chartInitialDimension}
-              >
-                <BarChart data={stageData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="stage" />
-                  <YAxis allowDecimals={false} />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#61796a" radius={[3, 3, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <ul className="space-y-4 text-sm">
+              {stageData.map(({ stage, count }) => (
+                <li key={stage}>
+                  <div className="insight-label">
+                    <span className="capitalize">{stage}</span>
+                    <span>{count}</span>
+                  </div>
+                  <div className="insight-bar" aria-hidden="true">
+                    <span style={{ width: `${(100 * count) / mostInStage}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className="rounded-lg bg-ink-50 p-6 text-ink-600">
               No application-stage data yet.
@@ -173,23 +195,7 @@ export function AnalyticsDashboard(): React.JSX.Element {
         </Panel>
         <Panel title="Match-score history">
           {data.score_trend.length > 0 ? (
-            <div className="h-72 min-w-0">
-              <ResponsiveContainer
-                width="100%"
-                height="100%"
-                minWidth={0}
-                minHeight={0}
-                initialDimension={chartInitialDimension}
-              >
-                <LineChart data={data.score_trend}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" />
-                  <YAxis domain={[0, 100]} />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="score" stroke="#80608e" strokeWidth={2} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
+            <ScoreTrend points={data.score_trend} />
           ) : (
             <p className="rounded-lg bg-ink-50 p-6 text-ink-600">
               Run an analysis to create a score history.

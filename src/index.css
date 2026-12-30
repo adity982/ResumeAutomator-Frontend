@@ -497,6 +497,105 @@ details[open] > summary {
   font-size: 13px;
   color: var(--color-ink-600);
 }
+.feed-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.feed-filters button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-ink-300);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--color-ink-700);
+}
+.feed-filters button[aria-pressed='true'] {
+  border-color: var(--color-brand-700);
+  background: var(--color-brand-700);
+  color: var(--color-white);
+}
+.feed-verdict {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--color-ink-50);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.feed-verdict > p {
+  font-weight: 600;
+  color: var(--color-ink-950);
+}
+.feed-verdict[data-call='apply'] {
+  background: #edf2e8;
+}
+.feed-verdict[data-call='apply'] > p {
+  color: #335c44;
+}
+.feed-verdict ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.feed-verdict li > span:first-child {
+  margin-right: 6px;
+  font-weight: 600;
+}
+.scam-result {
+  margin-top: 24px;
+  padding: 22px 24px;
+  border-radius: 6px;
+  background: var(--color-ink-50);
+}
+.scam-result[data-level='stop'] {
+  background: #f9eee7;
+}
+.scam-result[data-level='stop'] > .panel-title {
+  color: #863b34;
+}
+.scam-findings {
+  display: grid;
+  gap: 18px;
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.scam-findings blockquote {
+  margin: 4px 0;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+.insight-groups {
+  display: grid;
+  gap: 26px;
+  margin-top: 20px;
+}
+.insight-groups li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-ink-200);
+  font-size: 14px;
+}
+.insight-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 18px;
+  overflow-wrap: anywhere;
+}
+.insight-bar {
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--color-ink-100);
+}
+.insight-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-brand-700);
+}
 .feed-skills {
   display: grid;
   gap: 6px;
@@ -765,12 +864,14 @@ details[open] > summary {
     width: 100%;
     margin: 0;
     order: 3;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 0;
   }
   .primary-nav a {
     font-size: 12px;
-    padding: 9px;
+    padding: 9px 4px;
+    justify-content: center;
     min-height: 44px;
     display: inline-flex;
     align-items: center;

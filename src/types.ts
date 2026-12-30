@@ -237,6 +237,23 @@ export interface AnalyticsSummary {
   sample_size: number
 }
 
+export interface InsightRow {
+  label: string
+  decided: number
+  interviews: number
+  waiting: number
+  rate: number | null
+}
+
+export interface Insights {
+  applied: number
+  interviews: number
+  waiting: number
+  wait_days: number
+  min_group: number
+  groups: Array<{ key: 'source' | 'resume' | 'age'; rows: InsightRow[] }>
+}
+
 export interface AuthSession {
   uid: string
   email: string
@@ -348,6 +365,8 @@ export interface FeedPreferences {
   max_age_days: 0 | 7 | 30 | 90
 }
 
+export type FeedCall = 'apply' | 'stretch' | 'skip'
+
 export interface FeedItem {
   id: number
   title: string
@@ -362,6 +381,7 @@ export interface FeedItem {
   reposted_from: string | null
   last_seen_at: string
   is_new: boolean
+  verdict?: { call: FeedCall; reasons: Array<{ good: boolean; text: string }> } | null
   shown_skills: Array<{
     skill: string
     kind: 'project' | 'achievement' | 'resume' | 'listed'
@@ -374,6 +394,8 @@ export interface FeedItem {
 
 export interface JobFeed {
   items: FeedItem[]
+  /** Missing until the API that computes verdicts is deployed. */
+  calls?: Record<FeedCall, number>
   total: number
   new_count: number
   too_old_count: number

@@ -108,6 +108,20 @@ export function Welcome({
             {demoMode ? 'The full workspace is designed to keep a job, its supporting work and reviewed resume together. This demo shows the evidence-review step with fictional examples; it does not save an application.' : 'Keep the job, the work that supports it and the resume you actually sent in one place. Reuse what fits. Review what changed. Pick up where you left off.'}
           </p>
         </section>
+        {!demoMode && (
+          <section className="welcome-note" aria-labelledby="scam-heading">
+            <h2 id="scam-heading">Got a job offer that feels off?</h2>
+            <div>
+              <p>
+                Paste the message and see the warning signs of a job scam. No account needed, and
+                the text never leaves your device.
+              </p>
+              <a className="ui-button button-secondary mt-5" href="#/check">
+                Check a job message
+              </a>
+            </div>
+          </section>
+        )}
         {sample && (
           <div id="welcome-sample" tabIndex={-1}>
             <SampleWorkspace />
