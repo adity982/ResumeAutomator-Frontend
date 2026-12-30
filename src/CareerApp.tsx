@@ -16,6 +16,7 @@ import { SettingsPanel } from './components/SettingsPanel'
 import { PilotFeedback } from './components/PilotFeedback'
 import { NextActions } from './components/NextActions'
 import { Brand } from './components/Brand'
+import { AppearancePanel, ThemeToggle } from './components/ThemeControls'
 import { PageIntro } from './components/PageIntro'
 import { Welcome } from './components/Welcome'
 import { WorkspaceProvider } from './context/WorkspaceProvider'
@@ -170,6 +171,7 @@ function WorkspaceShell({
           <span className="account-label" title={user.displayName}>
             {user.displayName}
           </span>
+          <ThemeToggle />
         </div>
       </header>
       <main id="main-content" tabIndex={-1} className="workspace-main">
@@ -311,6 +313,7 @@ function WorkspaceShell({
                   title="Your space. Your say."
                   description="Manage your account, connections and the information you choose to keep."
                 />
+                <AppearancePanel />
                 <SettingsPanel
                   onSignOut={() => void signOut()}
                   onDelete={() => void removeAccount()}
@@ -372,6 +375,8 @@ export function CareerApp(): React.JSX.Element {
           <header className="site-header">
             <div className="header-inner landing-nav">
               <Brand href="/" />
+              <span className="ml-auto" />
+              <ThemeToggle />
               <Button
                 variant="secondary"
                 disabled={Boolean(configurationError)}
