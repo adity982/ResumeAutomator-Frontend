@@ -135,6 +135,13 @@ export function JobFeed(): React.JSX.Element {
           {data.configured ? 'Feed settings' : 'Tell us what you’re looking for'}
         </summary>
         <div className="mt-5">
+          <p className="mb-5 text-sm leading-6 text-ink-700">
+            Not sure what to enter?{' '}
+            <a className="underline" href="#/roles">
+              Find roles from your resume
+            </a>{' '}
+            and we’ll fill this in.
+          </p>
           <FeedSettings
             key={JSON.stringify(data.preferences)}
             preferences={data.preferences}

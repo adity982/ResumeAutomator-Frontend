@@ -10,6 +10,7 @@ The live URL is a deployment entry point, not proof that the latest branch has b
 
 - **Jobs:** save a target and open its preparation, project selection, document versions, application timeline, contacts and interview practice.
 - **My evidence:** preview selected public GitHub files, explain your role, review source excerpts and confirm reusable contribution statements.
+- **My roles:** upload a resume to rank kinds of role by skill match against open jobs, without an account. The PDF is not saved, and the match is not a chance of being hired.
 - **Activity:** record application stages, follow-ups and pilot feedback; inspect defined analytics and search suggestions.
 - **Settings:** export account data, forget workspace progress, sign out or delete application records.
 

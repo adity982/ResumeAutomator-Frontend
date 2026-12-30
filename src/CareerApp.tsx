@@ -23,6 +23,7 @@ import { WorkspaceProvider } from './context/WorkspaceProvider'
 import { useWorkspace } from './hooks/useWorkspace'
 import { useAuth } from './hooks/useAuth'
 import { useRoute } from './hooks/useRoute'
+import type { RoleSearch } from './components/RoleMatch'
 import type { AuthSession } from './types'
 
 const ApplicationBoard = lazy(() =>
@@ -39,6 +40,12 @@ const DiscoveryPanel = lazy(() =>
 )
 const EvidenceVault = lazy(() =>
   import('./components/EvidenceVault').then((m) => ({ default: m.EvidenceVault })),
+)
+const RoleMatch = lazy(() =>
+  import('./components/RoleMatch').then((m) => ({ default: m.RoleMatch })),
+)
+const SignedInRoles = lazy(() =>
+  import('./components/SignedInRoles').then((m) => ({ default: m.SignedInRoles })),
 )
 const Insights = lazy(() => import('./components/Insights').then((m) => ({ default: m.Insights })))
 const ScamCheck = lazy(() =>
@@ -64,12 +71,24 @@ function ScamCheckPage(): React.JSX.Element {
   )
 }
 
+function RolesIntro(): React.JSX.Element {
+  return (
+    <PageIntro
+      eyebrow="Where you fit"
+      title="Which roles should you apply for?"
+      description="Upload your resume. See which roles fit your skills, what each one still asks for, and real openings you can apply to."
+    />
+  )
+}
+
 function SignedInWorkspace({
   user,
   logout,
+  roles,
 }: {
   user: AuthSession
   logout: () => Promise<void>
+  roles: React.JSX.Element
 }): React.JSX.Element {
   const [client] = useState(
     () =>
@@ -84,7 +103,7 @@ function SignedInWorkspace({
   return (
     <QueryClientProvider client={client}>
       <WorkspaceProvider uid={user.uid}>
-        <WorkspaceShell user={user} logout={logout} />
+        <WorkspaceShell user={user} logout={logout} roles={roles} />
       </WorkspaceProvider>
     </QueryClientProvider>
   )
@@ -93,9 +112,11 @@ function SignedInWorkspace({
 function WorkspaceShell({
   user,
   logout,
+  roles,
 }: {
   user: AuthSession
   logout: () => Promise<void>
+  roles: React.JSX.Element
 }): React.JSX.Element {
   const route = useRoute()
   const workspace = useWorkspace()
@@ -153,6 +174,7 @@ function WorkspaceShell({
           <nav className="primary-nav" aria-label="Primary">
             {[
               ['/today', 'Today'],
+              ['/roles', 'My roles'],
               ['/jobs', 'Jobs'],
               ['/evidence', 'My evidence'],
               ['/activity', 'Activity'],
@@ -214,6 +236,12 @@ function WorkspaceShell({
                   description="Software jobs in India, read directly from employers’ own job boards. See how old each one really is and what you can already show for it."
                 />
                 <JobFeed />
+              </>
+            )}
+            {route === '/roles' && (
+              <>
+                <RolesIntro />
+                {roles}
               </>
             )}
             {route === '/check' && <ScamCheckPage />}
@@ -323,7 +351,7 @@ function WorkspaceShell({
             )}
             {route === '/sample' && <SampleWorkspace />}
             {!match &&
-              !['/today', '/jobs', '/jobs/new', '/evidence', '/activity', '/check', '/settings', '/sample'].includes(
+              !['/today', '/roles', '/jobs', '/jobs/new', '/evidence', '/activity', '/check', '/settings', '/sample'].includes(
                 route,
               ) && (
                 <Panel title="Page not found">
@@ -342,6 +370,8 @@ function WorkspaceShell({
 export function CareerApp(): React.JSX.Element {
   const route = useRoute()
   const { user, loading, login, logout, configurationError } = useAuth()
+  // Kept here so a visitor's result is still there after signing in. Never stored.
+  const [search, setSearch] = useState<RoleSearch | null>(null)
   const [loginError, setLoginError] = useState<string | null>(null)
   const signIn = async (): Promise<void> => {
     try {
@@ -369,8 +399,16 @@ export function CareerApp(): React.JSX.Element {
         Skip to main content
       </a>
       {user ? (
-        <SignedInWorkspace key={user.uid} user={user} logout={logout} />
-      ) : route === '/check' ? (
+        <SignedInWorkspace
+          key={user.uid}
+          user={user}
+          logout={async () => {
+            await logout()
+            setSearch(null)
+          }}
+          roles={<SignedInRoles search={search} onSearch={setSearch} />}
+        />
+      ) : route === '/check' || route === '/roles' ? (
         <>
           <header className="site-header">
             <div className="header-inner landing-nav">
@@ -388,7 +426,20 @@ export function CareerApp(): React.JSX.Element {
           </header>
           <main id="main-content" tabIndex={-1} className="workspace-main">
             <StatusMessage message={loginError} tone="error" />
-            <ScamCheckPage />
+            {route === '/check' ? (
+              <ScamCheckPage />
+            ) : (
+              <>
+                <RolesIntro />
+                <Suspense fallback={<p role="status">Loading…</p>}>
+                  <RoleMatch
+                    search={search}
+                    onSearch={setSearch}
+                    onSignIn={configurationError ? undefined : () => void signIn()}
+                  />
+                </Suspense>
+              </>
+            )}
           </main>
         </>
       ) : (

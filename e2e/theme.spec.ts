@@ -70,13 +70,18 @@ test('dark mode is remembered, readable on every screen and optional', async ({ 
   expect(tabs.length).toBeGreaterThan(3)
 
   const problems: string[] = []
-  for (const route of ['#/today', '#/jobs', '#/jobs/new', '#/evidence', '#/activity', '#/check', '#/settings', '#/sample', ...tabs]) {
+  for (const route of ['#/today', '#/roles', '#/jobs', '#/jobs/new', '#/evidence', '#/activity', '#/check', '#/settings', '#/sample', ...tabs]) {
     await page.goto(`/${route}`)
     await expect(page.locator('main h1, main h2').first()).toBeVisible()
     await page.waitForLoadState('networkidle')
     await page.evaluate(() => document.querySelectorAll('details').forEach((item) => (item.open = true)))
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(250) // Colour transitions last 160 ms.
+    if (route === '#/roles') {
+      await page.getByLabel('Your skills, comma separated').fill('Python, PostgreSQL')
+      await page.getByRole('button', { name: 'Find my roles' }).click()
+      await expect(page.getByRole('heading', { name: 'Backend developer' })).toBeVisible()
+    }
     if (route === '#/check') {
       await page.getByRole('textbox').fill('Pay a registration fee of Rs 999 to confirm your seat.')
       await page.getByRole('button', { name: 'Check this message' }).click()
