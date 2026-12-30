@@ -365,6 +365,38 @@ export interface FeedPreferences {
   max_age_days: 0 | 7 | 30 | 90
 }
 
+export interface MatchedRole {
+  key: string
+  name: string
+  match: number
+  strength: 'strong' | 'partial' | 'low'
+  needs_met: number
+  skills_used: number
+  postings: number
+  have: string[]
+  missing: Array<{ skill: string; percent: number }>
+  essential_missing: string[]
+  open_count: number
+  openings: Array<{
+    id: number
+    title: string
+    company: string
+    location: string
+    url: string
+    age_days: number | null
+    remote_unconfirmed: boolean
+  }>
+  feed_titles: string[]
+}
+
+export interface RoleMatches {
+  roles: MatchedRole[]
+  postings: number
+  fresh_days: number
+  skills: string[]
+  last_checked_at: string | null
+}
+
 export type FeedCall = 'apply' | 'stretch' | 'skip'
 
 export interface FeedItem {

@@ -111,6 +111,20 @@ export function Welcome({
           </p>
         </section>
         {!demoMode && (
+          <section className="welcome-note" aria-labelledby="roles-heading">
+            <h2 id="roles-heading">Not sure which roles to apply for?</h2>
+            <div>
+              <p>
+                Upload your resume and see which roles fit your skills, what you’re missing, and real
+                openings to apply to. No account needed, and your resume isn’t saved.
+              </p>
+              <a className="ui-button button-primary mt-5" href="#/roles">
+                Find my roles
+              </a>
+            </div>
+          </section>
+        )}
+        {!demoMode && (
           <section className="welcome-note" aria-labelledby="scam-heading">
             <h2 id="scam-heading">Got a job offer that feels off?</h2>
             <div>

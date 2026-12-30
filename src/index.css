@@ -633,6 +633,51 @@ details[open] > summary {
   margin-right: 6px;
   font-weight: 600;
 }
+.role-list > li {
+  padding: 26px 0;
+  border-top: 1px solid var(--color-ink-200);
+}
+.role-list > li:last-child {
+  padding-bottom: 0;
+}
+.role-list > li:first-child {
+  margin-top: 24px;
+}
+.role-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+.role-heading h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink-950);
+}
+.role-heading p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-700);
+}
+.role-heading p[data-strength='strong'] {
+  color: var(--good);
+}
+.role-meter {
+  height: 8px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: var(--color-ink-100);
+}
+.role-meter span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--color-ink-500);
+}
+.role-meter[data-strength='strong'] span {
+  background: var(--good-edge);
+}
 .scam-result {
   margin-top: 24px;
   padding: 22px 24px;
@@ -955,7 +1000,7 @@ details[open] > summary {
     margin: 0;
     order: 3;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 0;
   }
   .primary-nav a {

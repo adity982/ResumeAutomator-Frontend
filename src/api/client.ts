@@ -24,6 +24,7 @@ import type {
   FeedPreferences,
   Insights,
   JobFeed,
+  RoleMatches,
 } from '../types'
 
 const API_BASE =
@@ -133,6 +134,16 @@ export const api = {
   insights: (): Promise<Insights> => request('/analytics/insights'),
   feed: (sort: 'best' | 'newest', offset: number, call: FeedCall | '' = ''): Promise<JobFeed> =>
     request(`/feed?sort=${sort}&offset=${offset}&limit=20${call && `&call=${call}`}`, {}, WAKE_TIMEOUT),
+  resumeSkills(file: File): Promise<{ skills: string[] }> {
+    const form = new FormData()
+    form.append('file', file)
+    return request('/roles/resume-skills', { method: 'POST', body: form }, WAKE_TIMEOUT)
+  },
+  matchRoles: (
+    skills: string[],
+    experience: FeedPreferences['experience'],
+  ): Promise<RoleMatches> =>
+    request('/roles/match', { method: 'POST', body: json({ skills, experience }) }, WAKE_TIMEOUT),
   refreshFeed: (): Promise<{ started: boolean }> =>
     request('/feed/refresh', { method: 'POST' }, WAKE_TIMEOUT),
   saveFeedPreferences: (payload: FeedPreferences): Promise<FeedPreferences> =>

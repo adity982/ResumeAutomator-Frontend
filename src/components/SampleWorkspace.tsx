@@ -34,6 +34,9 @@ export function SampleWorkspace(): React.JSX.Element {
     >
       <label className="block max-w-md text-sm font-medium text-ink-700">
         Sample target role
+        <span className="mt-1 block font-normal text-ink-600">
+          Two made-up examples. They are not based on your resume.
+        </span>
         <select
           className="mt-2 w-full rounded-lg border border-ink-300 p-3"
           value={role}
