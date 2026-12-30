@@ -20,7 +20,9 @@ import type {
   Contact,
   WorkQueue,
   ResumeBase,
+  FeedCall,
   FeedPreferences,
+  Insights,
   JobFeed,
 } from '../types'
 
@@ -128,8 +130,9 @@ async function request<T>(
 const json = (value: object): string => JSON.stringify(value)
 
 export const api = {
-  feed: (sort: 'best' | 'newest', offset: number): Promise<JobFeed> =>
-    request(`/feed?sort=${sort}&offset=${offset}&limit=20`, {}, WAKE_TIMEOUT),
+  insights: (): Promise<Insights> => request('/analytics/insights'),
+  feed: (sort: 'best' | 'newest', offset: number, call: FeedCall | '' = ''): Promise<JobFeed> =>
+    request(`/feed?sort=${sort}&offset=${offset}&limit=20${call && `&call=${call}`}`, {}, WAKE_TIMEOUT),
   refreshFeed: (): Promise<{ started: boolean }> =>
     request('/feed/refresh', { method: 'POST' }, WAKE_TIMEOUT),
   saveFeedPreferences: (payload: FeedPreferences): Promise<FeedPreferences> =>

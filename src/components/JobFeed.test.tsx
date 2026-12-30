@@ -32,6 +32,13 @@ const item: FeedItem = {
   reposted_from: '2026-08-01T00:00:00Z',
   last_seen_at: '2026-12-30T00:00:00Z',
   is_new: true,
+  verdict: {
+    call: 'stretch',
+    reasons: [
+      { good: true, text: 'You have 2 of the 3 skills it mentions' },
+      { good: false, text: 'Reposted, first listed 151 days ago' },
+    ],
+  },
   shown_skills: [
     { skill: 'Python', kind: 'project', label: 'me/orders', url: 'https://github.com/me/orders' },
     { skill: 'SQL', kind: 'listed', label: 'Your feed settings', url: '' },
@@ -42,6 +49,7 @@ const item: FeedItem = {
 const data: Feed = {
   items: [item],
   total: 1,
+  calls: { apply: 0, stretch: 1, skip: 0 },
   new_count: 1,
   too_old_count: 3,
   hidden_count: 0,
@@ -81,6 +89,7 @@ beforeEach(() => {
 })
 
 it('shows real age, repost history and where each skill is evidenced', async () => {
+  mock.feed.mockResolvedValue({ ...data, items: [{ ...item, verdict: null }] })
   show()
   const row = await screen.findByRole('article', { name: /Backend Engineer/ })
   expect(within(row).getByText('Posted 2 days ago')).toBeInTheDocument()
@@ -122,6 +131,23 @@ it('opens settings for a first visit and saves cleaned preferences', async () =>
       locations: ['Pune'],
     }),
   )
+})
+
+it('shows the verdict with its reasons and filters by it', async () => {
+  show()
+  const row = await screen.findByRole('article', { name: /Backend Engineer/ })
+  expect(within(row).getByText('A stretch')).toBeInTheDocument()
+  expect(within(row).getByText('Reposted, first listed 151 days ago')).toBeInTheDocument()
+  expect(within(row).getAllByText(/Reposted/)).toHaveLength(1)
+  await userEvent.click(screen.getByRole('button', { name: 'Worth applying 0' }))
+  await waitFor(() => expect(mock.feed).toHaveBeenLastCalledWith('best', 0, 'apply'))
+})
+
+it('still works with an API that does not send verdicts', async () => {
+  mock.feed.mockResolvedValue({ ...data, calls: undefined, items: [{ ...item, verdict: undefined }] })
+  show()
+  await screen.findByRole('article', { name: /Backend Engineer/ })
+  expect(screen.queryByRole('group', { name: 'Show' })).not.toBeInTheDocument()
 })
 
 it('explains a failed load and lets the user retry', async () => {

@@ -6,6 +6,12 @@ import { experienceText, postedText } from '../utils/feed'
 import { Button } from './Button'
 import { StatusMessage } from './StatusMessage'
 
+const calls = {
+  apply: 'Worth applying',
+  stretch: 'A stretch',
+  skip: 'Probably skip',
+} as const
+
 const sources = {
   project: 'your project',
   achievement: 'your achievement',
@@ -42,19 +48,38 @@ export function FeedRow({
         {item.company} · {item.location || 'Location not given'}
       </p>
       <div className="feed-facts">
-        <span title={item.posted_at ? new Date(item.posted_at).toLocaleDateString() : undefined}>
-          {postedText(item.age_days)}
-        </span>
-        <span>{experienceText(item)}</span>
-        {item.reposted_from && (
+        {/* The verdict already lists age, reposts and remote doubts as reasons. */}
+        {!item.verdict && (
+          <span title={item.posted_at ? new Date(item.posted_at).toLocaleDateString() : undefined}>
+            {postedText(item.age_days)}
+          </span>
+        )}
+        {!item.verdict?.reasons.some((reason) => reason.text === experienceText(item)) && (
+          <span>{experienceText(item)}</span>
+        )}
+        {!item.verdict && item.reposted_from && (
           <span className="font-medium text-amber-900">
             Reposted, first listed {new Date(item.reposted_from).toLocaleDateString()}
           </span>
         )}
-        {item.remote_unconfirmed && (
+        {!item.verdict && item.remote_unconfirmed && (
           <span className="font-medium text-amber-900">Remote, check it accepts India</span>
         )}
       </div>
+      {item.verdict && (
+        <div className="feed-verdict" data-call={item.verdict.call}>
+          <p>{calls[item.verdict.call]}</p>
+          <ul>
+            {item.verdict.reasons.map((reason) => (
+              <li key={reason.text}>
+                <span aria-hidden="true">{reason.good ? '+' : '−'}</span>
+                <span className="sr-only">{reason.good ? 'For: ' : 'Against: '}</span>
+                {reason.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {(item.shown_skills.length > 0 || item.missing_skills.length > 0) && (
         <dl className="feed-skills">
           {proven.length > 0 && (

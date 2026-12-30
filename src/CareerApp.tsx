@@ -39,10 +39,29 @@ const DiscoveryPanel = lazy(() =>
 const EvidenceVault = lazy(() =>
   import('./components/EvidenceVault').then((m) => ({ default: m.EvidenceVault })),
 )
+const Insights = lazy(() => import('./components/Insights').then((m) => ({ default: m.Insights })))
+const ScamCheck = lazy(() =>
+  import('./components/ScamCheck').then((m) => ({ default: m.ScamCheck })),
+)
 const JobFeed = lazy(() => import('./components/JobFeed').then((m) => ({ default: m.JobFeed })))
 const PortfolioPanel = lazy(() =>
   import('./components/PortfolioPanel').then((m) => ({ default: m.PortfolioPanel })),
 )
+
+function ScamCheckPage(): React.JSX.Element {
+  return (
+    <>
+      <PageIntro
+        eyebrow="Before you reply"
+        title="Is this job offer real?"
+        description="Paste what you were sent. See the warning signs of a job scam, quoted from the message, and how to check for yourself."
+      />
+      <Suspense fallback={<p role="status">Loading the check…</p>}>
+        <ScamCheck />
+      </Suspense>
+    </>
+  )
+}
 
 function SignedInWorkspace({
   user,
@@ -136,6 +155,7 @@ function WorkspaceShell({
               ['/jobs', 'Jobs'],
               ['/evidence', 'My evidence'],
               ['/activity', 'Activity'],
+              ['/check', 'Scam check'],
               ['/settings', 'Settings'],
             ].map(([path, label]) => (
               <a
@@ -194,6 +214,7 @@ function WorkspaceShell({
                 <JobFeed />
               </>
             )}
+            {route === '/check' && <ScamCheckPage />}
             {route === '/jobs' && (
               <>
                 <section className="home-intro">
@@ -263,6 +284,7 @@ function WorkspaceShell({
                   description="Your applications, conversations and follow-ups. A place to pick up the thread."
                 />
                 <ApplicationBoard />
+                <Insights />
                 <details className="disclosure">
                   <summary className="cursor-pointer font-medium text-ink-900">
                     Application analytics
@@ -298,7 +320,7 @@ function WorkspaceShell({
             )}
             {route === '/sample' && <SampleWorkspace />}
             {!match &&
-              !['/today', '/jobs', '/jobs/new', '/evidence', '/activity', '/settings', '/sample'].includes(
+              !['/today', '/jobs', '/jobs/new', '/evidence', '/activity', '/check', '/settings', '/sample'].includes(
                 route,
               ) && (
                 <Panel title="Page not found">
@@ -315,6 +337,7 @@ function WorkspaceShell({
 }
 
 export function CareerApp(): React.JSX.Element {
+  const route = useRoute()
   const { user, loading, login, logout, configurationError } = useAuth()
   const [loginError, setLoginError] = useState<string | null>(null)
   const signIn = async (): Promise<void> => {
@@ -344,6 +367,25 @@ export function CareerApp(): React.JSX.Element {
       </a>
       {user ? (
         <SignedInWorkspace key={user.uid} user={user} logout={logout} />
+      ) : route === '/check' ? (
+        <>
+          <header className="site-header">
+            <div className="header-inner landing-nav">
+              <Brand href="/" />
+              <Button
+                variant="secondary"
+                disabled={Boolean(configurationError)}
+                onClick={() => void signIn()}
+              >
+                Sign in
+              </Button>
+            </div>
+          </header>
+          <main id="main-content" tabIndex={-1} className="workspace-main">
+            <StatusMessage message={loginError} tone="error" />
+            <ScamCheckPage />
+          </main>
+        </>
       ) : (
         <Welcome
           onSignIn={() => void signIn()}
