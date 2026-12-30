@@ -471,6 +471,58 @@ details[open] > summary {
 .job-tabs a:hover {
   color: var(--color-brand-700);
 }
+.feed-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.feed-label {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--color-brand-200);
+  color: var(--color-brand-900);
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.feed-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--color-ink-600);
+}
+.feed-skills {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.feed-skills dt {
+  font-weight: 500;
+}
+.feed-skills dd {
+  color: var(--color-ink-600);
+  overflow-wrap: anywhere;
+}
+.feed-description {
+  max-height: 420px;
+  margin-top: 14px;
+  padding: 16px;
+  overflow-y: auto;
+  border-radius: 6px;
+  background: var(--color-ink-50);
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .job-list {
   margin-top: 25px;
 }
