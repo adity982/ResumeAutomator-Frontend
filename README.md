@@ -64,3 +64,7 @@ Use [the observation and launch guide](docs/PILOT.md) with five to ten consentin
 
 
 Launch artifacts: [demo, post and case study](docs/LAUNCH-KIT.md), [pilot protocol](docs/PILOT-STUDY.md), and [LinkedIn access dossier](docs/LINKEDIN-INTEGRATION.md).
+
+## License
+
+[MIT](LICENSE)
